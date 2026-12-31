@@ -155,7 +155,7 @@ public class ImageColorsModule: Module {
                 request.setValue(value, forHTTPHeaderField: key)
             }
 
-            URLSession.shared.dataTask(with: request) { [unowned self] (data, response, error) in
+            URLSession.shared.dataTask(with: request) { [weak self] (data, response, error) in
                 guard let data = data, error == nil else {
                     promise.reject(NSError.init(domain: ImageColorsModule.ERRORS.DOWNLOAD_ERR, code: -2))
                     return
@@ -164,6 +164,11 @@ public class ImageColorsModule: Module {
                 guard let uiImage = UIImage(data: data) else {
                     let error = NSError.init(domain: ImageColorsModule.ERRORS.PARSE_ERR, code: -3)
                     promise.reject(error)
+                    return
+                }
+
+                guard let self = self else {
+                    promise.reject("ERR_IMAGE_COLORS_UNAVAILABLE", "ImageColors module is no longer available.")
                     return
                 }
 
